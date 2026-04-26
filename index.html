@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>扬州慢·淮左名都 - 姜夔研习</title>
+    <style>
+        /* 基础重置与全局变量 */
+        :root {
+            --bg-color: #f7f5f0;
+            --text-dark: #2c2b29;
+            --text-gray: #5a5957;
+            --accent-red: #8b2626;
+            --font-serif: 'Noto Serif SC', 'SimSun', serif;
+            --card-bg: #eae6db;
+        }
+        
+        body, html {
+            margin: 0; padding: 0;
+            font-family: var(--font-serif);
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            scroll-behavior: smooth;
+        }
+
+        /* 导航栏 */
+        nav {
+            position: fixed; width: 100%; top: 0; z-index: 1000;
+            background: rgba(247, 245, 240, 0.85);
+            backdrop-filter: blur(8px);
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px 5vw; box-sizing: border-box;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+        }
+        nav .logo { font-size: 1.2rem; font-weight: bold; letter-spacing: 2px; }
+        nav .links a {
+            text-decoration: none; color: var(--text-dark);
+            margin-left: 20px; font-size: 0.9rem; transition: color 0.3s;
+        }
+        nav .links a:hover { color: var(--accent-red); }
+
+        /* 视差首屏区 */
+        .hero {
+            height: 100vh;
+            /* 修改为明确的相对路径 ./ */
+            background-image: linear-gradient(to bottom, rgba(247,245,240,0.1), rgba(247,245,240,1)), url('./home.jpg'); 
+            background-attachment: fixed;
+            background-position: center; background-repeat: no-repeat; background-size: cover;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            text-align: center; color: var(--text-dark);
+        }
+        .hero h1 { font-size: 4.5rem; letter-spacing: 15px; margin-bottom: 10px; font-weight: normal; text-shadow: 2px 2px 15px rgba(255,255,255,0.9); }
+        .hero p { font-size: 1.2rem; letter-spacing: 5px; color: var(--text-dark); font-weight: bold; text-shadow: 1px 1px 5px rgba(255,255,255,0.8);}
+        .hero .subtitle { margin-top: 30px; padding: 10px 20px; border: 1px solid var(--text-dark); display: inline-block; background: rgba(255,255,255,0.6); backdrop-filter: blur(2px);}
+
+        /* 内容通用模块 */
+        .section {
+            padding: 80px 10vw;
+            opacity: 0; transform: translateY(30px);
+            transition: all 0.8s ease-out;
+        }
+        .section.visible { opacity: 1; transform: translateY(0); }
+        .section-title {
+            text-align: center; font-size: 2rem; margin-bottom: 50px;
+            letter-spacing: 5px; position: relative;
+        }
+        .section-title::after {
+            content: ''; display: block; width: 40px; height: 2px;
+            background: var(--accent-red); margin: 20px auto;
+        }
+
+        /* 知识卡片区 */
+        .info-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; margin-bottom: 60px;
+        }
+        .info-card {
+            background: #fff; padding: 30px; border-top: 3px solid var(--text-gray);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03); transition: transform 0.3s;
+            /* 外部网络图片，保持原样 */
+            background-image: url('https://www.transparenttextures.com/patterns/rice-paper.png'); 
+        }
+        .info-card:hover { transform: translateY(-5px); border-top-color: var(--accent-red); box-shadow: 0 10px 25px rgba(0,0,0,0.08);}
+        .info-card h3 { margin-top: 0; font-size: 1.3rem; letter-spacing: 2px; border-bottom: 1px dashed #ccc; padding-bottom: 10px;}
+        .info-card p { font-size: 0.95rem; line-height: 1.8; color: var(--text-gray); text-align: justify;}
+
+        /* 诗词互动区 */
+        .poem-section-wrapper {
+            padding: 80px 10vw;
+        }
+        .poem-container {
+            display: flex; gap: 40px; justify-content: center; align-items: stretch;
+            padding: 60px; box-shadow: 0 15px 40px rgba(0,0,0,0.15); border-radius: 8px;
+            /* 修改为明确的相对路径 ./ */
+            background-image: linear-gradient(135deg, rgba(247, 245, 240, 0.92), rgba(255, 255, 255, 0.85)), url('./shici.jpg');
+            background-attachment: fixed;
+            background-size: cover;
+            background-position: center;
+        }
+        .poem-text {
+            flex: 1.5; font-size: 1.4rem; line-height: 2.5; text-align: center;
+            writing-mode: vertical-rl;
+            height: 600px; padding-right: 40px; border-right: 1px dashed rgba(0,0,0,0.2);
+            color: #1a1a1a; font-weight: bold; text-shadow: 1px 1px 0px rgba(255,255,255,0.5);
+        }
+        .poem-line { display: inline-block; margin-right: 25px; letter-spacing: 4px;}
+        
+        .interactive-word {
+            color: var(--accent-red); cursor: pointer; position: relative;
+            border-bottom: 2px dotted var(--accent-red); padding-bottom: 2px;
+            font-weight: 900; transition: all 0.3s;
+        }
+        .interactive-word:hover { background-color: rgba(139, 38, 38, 0.15); }
+        
+        .poem-analysis {
+            flex: 1; padding: 20px 0 0 30px;
+            background: rgba(255,255,255,0.6); backdrop-filter: blur(3px);
+            border-radius: 5px; padding: 30px;
+        }
+        .analysis-title { font-size: 1.5rem; font-weight: bold; margin-bottom: 20px; color: var(--accent-red); }
+        .analysis-content { font-size: 1.1rem; line-height: 1.8; color: var(--text-dark); text-align: justify; }
+
+        /* 对比赏析区 */
+        .comparison-wrap { background-image: url('https://www.transparenttextures.com/patterns/cream-paper.png'); padding-bottom: 80px;}
+        .comparison-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+        
+        .card { 
+            padding: 50px; border-radius: 5px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); 
+            position: relative; 
+            background-size: cover; 
+            background-position: center;
+        }
+        
+        /* 姜夔眼中扬州 背景 - 修改为明确的相对路径 ./ */
+        .card-jiang { 
+            background-image: linear-gradient(rgba(255,255,255,0.85), rgba(255,255,255,0.95)), url('./jiang.jpg');
+            border-top: 4px solid var(--text-gray); 
+        }
+        /* 杜牧笔下扬州 背景 - 修改为明确的相对路径 ./ */
+        .card-du { 
+            background-image: linear-gradient(rgba(255,255,255,0.85), rgba(255,255,255,0.95)), url('./du.jpg');
+            border-top: 4px solid var(--accent-red); 
+        }
+        
+        .card h3 { font-size: 1.8rem; margin-top: 0; border-bottom: 1px solid #ccc; padding-bottom: 15px; position: relative; z-index: 2;}
+        .card p { position: relative; z-index: 2;}
+        .card .tag { position: absolute; top: 0; right: 0; background: var(--text-dark); color: #fff; padding: 8px 20px; font-size: 0.9rem; letter-spacing: 2px; z-index: 2;}
+        .element-list { list-style: none; padding: 0; margin-top: 20px; position: relative; z-index: 2;}
+        .element-list li { margin-bottom: 15px; font-size: 1.1rem; }
+        .element-list li span { font-weight: bold; color: var(--accent-red); margin-right: 10px;}
+
+        /* 词中见人 - 手风琴折叠卡片 */
+        .accordion-container {
+            display: flex; width: 100%; height: 450px; gap: 15px; margin-top: 30px;
+        }
+        .accordion-item {
+            flex: 1; position: relative; overflow: hidden; border-radius: 8px;
+            background-color: var(--card-bg); background-size: cover; background-position: center;
+            transition: flex 0.6s cubic-bezier(0.25, 0.8, 0.25, 1);
+            cursor: pointer; filter: grayscale(40%);
+            display: flex; align-items: flex-end;
+            box-shadow: inset 0 -150px 100px -50px rgba(0,0,0,0.8);
+        }
+        
+        /* 替换为明确的相对路径 ./ */
+        .accordion-item:nth-child(1) { background-image: url('./shuli.jpg'); } 
+        .accordion-item:nth-child(2) { background-image: url('./qingkong.jpg'); } 
+        .accordion-item:nth-child(3) { background-image: url('./musicman.jpg'); } 
+        .accordion-item:nth-child(4) { background-image: url('./buyi.jpg'); } 
+
+        .accordion-item:hover {
+            flex: 4; filter: grayscale(0%);
+        }
+        .accordion-title {
+            position: absolute; width: 100%; text-align: center; top: 30px;
+            color: #fff; font-size: 1.5rem; letter-spacing: 5px; text-shadow: 2px 2px 5px #000;
+            writing-mode: vertical-rl; transform: translateX(-50%); left: 50%;
+            transition: opacity 0.3s; white-space: nowrap;
+        }
+        .accordion-item:hover .accordion-title { opacity: 0; }
+        
+        .accordion-content {
+            opacity: 0; transform: translateY(20px); color: #fff; padding: 40px;
+            transition: all 0.5s ease 0.2s; position: absolute; bottom: 0; left: 0; width: 100%; box-sizing: border-box;
+        }
+        .accordion-item:hover .accordion-content {
+            opacity: 1; transform: translateY(0);
+        }
+        .accordion-content h4 { font-size: 2rem; margin: 0 0 15px 0; border-bottom: 2px solid var(--accent-red); display: inline-block; padding-bottom: 5px; text-shadow: 2px 2px 4px #000;}
+        .accordion-content p { font-size: 1.05rem; line-height: 1.8; margin: 0; text-shadow: 1px 1px 3px rgba(0,0,0,0.9); width: 80%;}
+
+        /* 练习模块 */
+        .exercise-container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 60px;
+            border-radius: 8px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.06);
+            background-image: url('https://www.transparenttextures.com/patterns/cream-paper.png');
+            border-top: 4px solid var(--accent-red);
+        }
+        .exercise-block {
+            margin-bottom: 45px;
+        }
+        .exercise-block h3 {
+            color: var(--accent-red);
+            font-size: 1.4rem;
+            border-bottom: 1px dashed rgba(139, 38, 38, 0.4);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            letter-spacing: 2px;
+        }
+        .exercise-block p {
+            font-size: 1.05rem;
+            line-height: 1.8;
+            color: var(--text-dark);
+            margin-bottom: 20px;
+            text-align: justify;
+        }
+        .exercise-block ol {
+            padding-left: 20px;
+            counter-reset: custom-counter;
+            list-style: none;
+        }
+        .exercise-block ol li {
+            font-size: 1.05rem;
+            line-height: 1.8;
+            color: var(--text-dark);
+            margin-bottom: 25px;
+            position: relative;
+        }
+        .exercise-block ol li::before {
+            counter-increment: custom-counter;
+            content: counter(custom-counter) ". ";
+            color: var(--accent-red);
+            font-weight: bold;
+            position: absolute;
+            left: -20px;
+        }
+        .exercise-block textarea {
+            width: 100%;
+            height: 160px;
+            padding: 15px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            background: rgba(247, 245, 240, 0.5);
+            font-family: inherit;
+            font-size: 1rem;
+            line-height: 1.6;
+            resize: vertical;
+            outline: none;
+            transition: all 0.3s;
+        }
+        .exercise-block textarea:focus {
+            border-color: var(--accent-red);
+            background: #fff;
+            box-shadow: 0 0 8px rgba(139, 38, 38, 0.1);
+        }
+        .submit-area {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 1px solid rgba(0,0,0,0.08);
+        }
+        .submit-area .notice {
+            font-size: 0.95rem;
+            color: var(--text-gray);
+            margin-bottom: 25px;
+        }
+        .btn-submit {
+            background: var(--text-dark);
+            color: #fff;
+            border: none;
+            padding: 14px 45px;
+            font-size: 1.1rem;
+            letter-spacing: 3px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: var(--font-serif);
+        }
+        .btn-submit:hover {
+            background: var(--accent-red);
+            box-shadow: 0 8px 20px rgba(139, 38, 38, 0.3);
+            transform: translateY(-2px);
+        }
+
+        /* 结尾区复刻 */
+        .final-section {
+            /* 外部网络图片，保持原样 */
+            background: linear-gradient(rgba(20, 35, 45, 0.88), rgba(10, 20, 25, 0.95)), url('https://images.unsplash.com/photo-1572095655459-715ee2bb0363?q=80&w=2000&auto=format&fit=crop'); 
+            background-size: cover;
+            background-attachment: fixed;
+            background-position: center;
+            color: #e0dcd3;
+            text-align: center;
+            position: relative;
+            padding: 120px 10vw;
+            border-top: 3px solid #6b4c4c;
+            overflow: hidden;
+        }
+        .final-watermark {
+            font-size: 18rem;
+            position: absolute;
+            top: 20%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: rgba(255, 255, 255, 0.03);
+            font-family: 'Kaiti', 'STKaiti', serif;
+            z-index: 0;
+            pointer-events: none;
+            user-select: none;
+        }
+        .final-title {
+            font-size: 2.8rem;
+            letter-spacing: 10px;
+            margin-bottom: 40px;
+            position: relative;
+            z-index: 1;
+            color: #d8c392;
+            text-shadow: 0 0 20px rgba(216, 195, 146, 0.3);
+            font-family: 'Kaiti', 'STKaiti', serif;
+        }
+        
+        .final-preface {
+            font-size: 1.1rem;
+            line-height: 2;
+            letter-spacing: 2px;
+            color: #c4bba0;
+            margin: 0 auto 40px auto;
+            text-align: justify;
+            max-width: 750px;
+            text-indent: 2.2rem;
+            position: relative;
+            z-index: 1;
+            font-family: 'Kaiti', 'STKaiti', serif;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 25px 35px;
+            border-left: 3px solid var(--accent-red);
+            border-radius: 4px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .final-poem {
+            font-size: 1.4rem;
+            line-height: 2.4;
+            letter-spacing: 5px;
+            position: relative;
+            z-index: 1;
+            margin-bottom: 80px;
+            font-family: 'Kaiti', 'STKaiti', serif;
+        }
+        .final-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            position: relative;
+            z-index: 1;
+        }
+        .btn-outline {
+            padding: 12px 35px;
+            border: 1px solid rgba(224, 220, 211, 0.6);
+            color: #e0dcd3;
+            text-decoration: none;
+            border-radius: 4px;
+            letter-spacing: 3px;
+            transition: all 0.3s;
+            font-size: 1rem;
+            background: rgba(0,0,0,0.3);
+            backdrop-filter: blur(5px);
+        }
+        .btn-outline:hover {
+            background: #8b2626;
+            border-color: #8b2626;
+            color: #fff;
+            box-shadow: 0 5px 15px rgba(139, 38, 38, 0.4);
+            transform: translateY(-3px);
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo">扬州慢研习</div>
+        <div class="links">
+            <a href="#home">首页</a>
+            <a href="#background">背景与生平</a>
+            <a href="#poem">诗词精要</a>
+            <a href="#compare">对比赏析</a>
+            <a href="#character">词中见人</a>
+            <a href="#exercises">课后练习</a>
+            <a href="#ending">千古绝唱</a>
+        </div>
+    </nav>
+
+    <header class="hero" id="home">
+        <div class="subtitle">以词为鉴，一介过客的千古绝唱</div>
+        <h1>扬州慢</h1>
+        <p>废池乔木，犹厌言兵</p>
+    </header>
+
+    <main>
+        <section class="section" id="background">
+            <h2 class="section-title">寻迹·知人论世</h2>
+            <div class="info-grid">
+                <div class="info-card">
+                    <h3>姜夔生平介绍</h3>
+                    <p>姜夔（1154年—1221年），字尧章，号白石道人，饶州鄱阳人。南宋文学家、音乐家。他一生未仕，布衣清客，往来于鄂、赣、皖、苏、浙等地。其词风以“清空骚雅”著称，多写自身身世飘零及感叹南宋山河破碎。精通音律，能自度曲，为后世留下了珍贵的词乐谱。</p>
+                </div>
+                <div class="info-card">
+                    <h3>创作背景</h3>
+                    <p>南宋淳熙丙申（1176年）冬，姜夔路过扬州。扬州曾是“淮左名都”，繁华无比，但在金兵南侵的战火（特别是完颜亮南侵）中两度遭到惨重破坏。时隔十余年，姜夔所见依然是“尽荠麦青青”“废池乔木”的萧条破败之景。面对国破山河在的凄凉，他感慨今昔，自度此曲。</p>
+                </div>
+                <div class="info-card">
+                    <h3>“黍离之悲”的出处</h3>
+                    <p>“黍离”出自《诗经·王风·黍离》。据《毛诗序》记载，西周灭亡后，周大夫行役路过故都镐京，看到曾经富丽堂皇的宗庙宫室皆化为废墟，长满了茂盛的禾黍。大夫面对宗庙颠覆，悲伤得彷徨不忍离去，作此诗。后世便用“黍离之悲”专门指代故国之思、亡国之痛。</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="section poem-section-wrapper" id="poem">
+            <h2 class="section-title">诗词与精要</h2>
+            <div class="poem-container">
+                <div class="poem-text">
+                    <span class="poem-line">淮左名都，竹西佳处，解鞍少驻初程。</span>
+                    <span class="poem-line">过春风十里，尽荠麦青青。</span>
+                    <span class="poem-line">自胡马<span class="interactive-word" onclick="showAnalysis('窥')">窥</span>江去后，废池乔木，犹厌言兵。</span>
+                    <span class="poem-line">渐黄昏，清角吹寒，都在<span class="interactive-word" onclick="showAnalysis('空')">空</span>城。</span>
+                    <br><br>
+                    <span class="poem-line">杜郎俊赏，算而今重到须<span class="interactive-word" onclick="showAnalysis('惊')">惊</span>。</span>
+                    <span class="poem-line">纵豆蔻词工，青楼梦好，难赋深情。</span>
+                    <span class="poem-line">二十四桥仍在，波心荡，<span class="interactive-word" onclick="showAnalysis('冷')">冷</span>月无声。</span>
+                    <span class="poem-line">念桥边红<span class="interactive-word" onclick="showAnalysis('药')">药</span>，年年知为谁生？</span>
+                </div>
+                <div class="poem-analysis" id="analysis-box">
+                    <div class="analysis-title">悬停或点击红字，解锁炼字之妙</div>
+                    <div class="analysis-content">
+                        《扬州慢》全篇采用今昔对比、虚实结合、以乐景写哀等艺术手法熔于一炉，既承载“黍离之悲”的家国情怀，又彰显姜夔“清空骚雅”的独特词风。<br><br>请在左侧诗句中点击红色字眼，探究词人极具张力的文字功底。
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section comparison-wrap" id="compare">
+            <h2 class="section-title">两个人的两座城</h2>
+            <div class="comparison-grid">
+                <div class="card card-jiang">
+                    <div class="tag">实境·今·衰</div>
+                    <h3>姜夔眼中的扬州</h3>
+                    <p style="color: var(--text-gray); margin-bottom: 30px;">历经战火后的残破空城，南宋乱世的苍凉倒影。</p>
+                    <ul class="element-list">
+                        <li><span>所见所闻</span> 荠麦青青，废池乔木，清角吹寒，冷月无声</li>
+                        <li><span>城市风貌</span> 空城破败，萧条凄冷</li>
+                        <li><span>文人心态</span> 黍离之悲，沉郁苍凉，反战悼亡</li>
+                    </ul>
+                </div>
+                <div class="card card-du">
+                    <div class="tag" style="background: var(--accent-red);">虚境·昔·盛</div>
+                    <h3>杜牧笔下的扬州</h3>
+                    <p style="color: var(--text-gray); margin-bottom: 30px;">盛唐余晖里的繁华都会，太平盛世的浪漫绮梦。</p>
+                    <ul class="element-list">
+                        <li><span>所思所想</span> 竹西佳处，春风十里，二十四桥</li>
+                        <li><span>城市风貌</span> 名都繁华，热闹风流</li>
+                        <li><span>文人心态</span> 盛世文人的浪漫洒脱与闲适才情</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="character">
+            <h2 class="section-title">词中见人</h2>
+            <div class="accordion-container">
+                <div class="accordion-item">
+                    <div class="accordion-title">黍离之痛</div>
+                    <div class="accordion-content">
+                        <h4>黍离之痛，家国情怀</h4>
+                        <p>虽为一介布衣，姜夔的笔下却承载着深沉的时代创伤。一句“废池乔木，犹厌言兵”，将个人命运与国家兴亡紧密相连，以无情草木的厌战反衬苍生之苦，尽显其悲天悯人的家国大爱。</p>
+                    </div>
+                </div>
+                <div class="accordion-item">
+                    <div class="accordion-title">清空骚雅</div>
+                    <div class="accordion-content">
+                        <h4>清空骚雅，别立一宗</h4>
+                        <p>他的词境清冷、不浓艳；情感含蓄、有风骨、不直露。“清角吹寒”“冷月无声”，他擅长用冷色调的意象和幽冷的笔触，将深沉的亡国之痛化为废墟之上的沉吟低语。</p>
+                    </div>
+                </div>
+                <div class="accordion-item">
+                    <div class="accordion-title">暗香疏影</div>
+                    <div class="accordion-content">
+                        <h4>音乐奇才，自度新曲</h4>
+                        <p>姜夔不仅是词人，更是杰出的音乐家。《扬州慢》便是他的“自度曲”（自己作曲填词）。他的词韵律谐美，格调高雅，实现了文学性与音乐性的高度统一，流传千古。</p>
+                    </div>
+                </div>
+                <div class="accordion-item">
+                    <div class="accordion-title">白石道人</div>
+                    <div class="accordion-content">
+                        <h4>布衣清客，孤高狷介</h4>
+                        <p>终生未仕的他，自号“白石道人”。他不愿随波逐流，以清客身份游走于南宋江湖。这种不慕荣利的清高骨气，造就了他词作中超凡脱俗、清绝孤高的独特气质。</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="exercises">
+            <h2 class="section-title">巩固·课后评测</h2>
+            <div class="exercise-container">
+                
+                <div class="exercise-block">
+                    <h3>一、写作练习</h3>
+                    <p>姜夔在《扬州慢》中以“黍离之悲”为核心，通过今昔对比的手法，将扬州的昔日繁华与今日残破形成强烈反差，抒发了对山河破碎的沉痛感慨。请结合词的内容与创作背景，谈谈你对《扬州慢》中“今昔对比”手法的理解，不少于300字。</p>
+                    <textarea placeholder="请在此输入您的思考与感悟..."></textarea>
+                </div>
+
+                <div class="exercise-block">
+                    <h3>二、简答思考</h3>
+                    <ol>
+                        <li>你如何理解“自胡马窥江去后，废池乔木，犹厌言兵”一句的深刻内涵？</li>
+                        <li>姜夔在词中多次化用杜牧的诗句，有什么艺术效果？</li>
+                        <li>“二十四桥仍在，波心荡，冷月无声”一句在表达上有什么特点？</li>
+                        <li>请分析《扬州慢・淮左名都》中姜夔的情感变化。</li>
+                        <li>试着分析姜夔“黍离之悲”的内在动因与时代背景。</li>
+                    </ol>
+                    <textarea placeholder="请简要回答上述问题..."></textarea>
+                </div>
+
+                <div class="submit-area">
+                    <p class="notice">注：请在课程结束一周内完成相关测试题，完成后可发送至邮箱 <strong>XXXXXXX@163.com</strong>。</p>
+                    <button class="btn-submit" onclick="alert('恭喜完成学习！您的作业可以通过邮件发送至指导老师。')">完成练习并保存</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="section final-section" id="ending">
+            <div class="final-watermark">姜</div>
+            <h2 class="final-title">千载白石，万古清空</h2>
+            
+            <div class="final-preface">
+                淳熙丙申至日，予过维扬。夜雪初霁，荠麦弥望。入其城，则四顾萧条，寒水自碧，暮色渐起，戍角悲吟。予怀怆然，感慨今昔，因自度此曲。千岩老人以为有《黍离》之悲也。
+            </div>
+
+            <div class="final-poem">
+                淮左名都，竹西佳处，解鞍少驻初程。<br>
+                过春风十里，尽荠麦青青。<br>
+                自胡马窥江去后，废池乔木，犹厌言兵。<br>
+                渐黄昏，清角吹寒，都在空城。<br><br>
+                杜郎俊赏，算而今重到须惊。<br>
+                纵豆蔻词工，青楼梦好，难赋深情。<br>
+                二十四桥仍在，波心荡，冷月无声。<br>
+                念桥边红药，年年知为谁生？
+            </div>
+            
+            <div class="final-buttons">
+                <a href="#home" class="btn-outline">返回首页</a>
+                <a href="#poem" class="btn-outline">诵读全词</a>
+                <a href="#analysis-box" class="btn-outline">再看解析</a>
+                <a href="#exercises" class="btn-outline">课后练习</a>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const analysisData = {
+            '窥': {
+                title: "字词剖析：【窥】",
+                content: "“窥”是偷看、觊觎，带着贼心与贪婪。<br><br>既写出了金兵侵略的突然性、卑劣性，抒发了词人对金兵入侵的轻蔑与愤恨之情。结合后句“犹厌言兵”，拟人言厌，连草木都厌兵，人更不堪言，以物衬人，悲痛更深。"
+            },
+            '空': {
+                title: "字词剖析：【空】",
+                content: "“空”字写出了扬州战后人烟断绝、一片荒芜的状态。<br><br>它既是写城空，也是写心空、境空。一切凄凉都收在“空城”之中，将悲凉放大。与昔日的繁华形成强烈对照，把“黍离之悲”推向顶点。"
+            },
+            '惊': {
+                title: "字词剖析：【惊】",
+                content: "“算而今重到须惊”，运用想象与虚写。<br><br>词人不直接写自己的悲痛，而是借盛唐词人杜牧之“惊”，侧面极写扬州残破之烈。连风流才子重游故地都会被眼前的废墟震惊，可见反差之大。"
+            },
+            '冷': {
+                title: "字词剖析：【冷】",
+                content: "“冷月无声”，移情于景，情景交融。<br><br>月亮作为亘古不变的历史见证者，见证了繁华与衰败。清冷无声是作者的主观感受，声音透着战争冷却后的冰凉，寄寓了昔盛今衰的伤感之情。"
+            },
+            '药': {
+                title: "字词剖析：【红药】",
+                content: "“念桥边红药，年年知为谁生”<br><br>运用以乐景反衬哀情的手法。红药（芍药）年年繁盛，但满城荒凉人烟稀少，自然的生机反衬出文明的死亡与物是人非，余味无穷。"
+            }
+        };
+
+        function showAnalysis(word) {
+            const box = document.getElementById('analysis-box');
+            const data = analysisData[word];
+            if(data) {
+                box.style.opacity = 0;
+                setTimeout(() => {
+                    box.innerHTML = `<div class="analysis-title">${data.title}</div><div class="analysis-content">${data.content}</div>`;
+                    box.style.opacity = 1;
+                    box.style.transition = "opacity 0.5s ease-in-out";
+                }, 200);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const sections = document.querySelectorAll('.section');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            sections.forEach(section => {
+                observer.observe(section);
+            });
+        });
+    </script>
+</body>
+</html>
